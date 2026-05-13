@@ -84,7 +84,7 @@ class RegistroQrController extends Controller
 
             Auth::login($usuario);
 
-            return redirect()->route('dashboard');
+            return redirect()->route('onboarding.show');
 
         } catch (\Throwable $e) {
             return back()->withErrors([

@@ -1,133 +1,150 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panel Admin - Códigos QR</title>
-    <link rel="stylesheet" href="{{ asset('css/landing.css') }}">
-</head>
-<body class="admin-page">
-    <header class="app-topbar admin-topbar">
-        <a class="app-logo" href="{{ route('home') }}">Mundial QR</a>
+@extends('layouts.admin')
 
-        <nav class="app-actions" aria-label="Navegación admin">
-            <a class="btn btn-outline app-action-btn" href="{{ route('home') }}">Landing</a>
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button class="btn btn-primary app-action-btn" type="submit">Cerrar sesión</button>
-            </form>
-        </nav>
+@section('title', 'Codigos QR')
+
+@section('content')
+    <header class="admin-page-header">
+        <p class="admin-page-kicker">Accesos QR</p>
+        <h1 class="admin-page-title">Codigos QR</h1>
+        <p class="admin-page-subtitle">Genera, controla y descarga los accesos unicos del torneo.</p>
     </header>
 
-    <main class="admin-shell">
-        <section class="admin-header reveal">
+    <section class="admin-kpi-grid">
+        <article class="admin-kpi-card"><strong class="admin-kpi-value">{{ $resumen['total'] }}</strong><span class="admin-kpi-label">Total QRs</span></article>
+        <article class="admin-kpi-card"><strong class="admin-kpi-value">{{ $resumen['disponibles'] }}</strong><span class="admin-kpi-label">Disponibles</span></article>
+        <article class="admin-kpi-card"><strong class="admin-kpi-value">{{ $resumen['usados'] }}</strong><span class="admin-kpi-label">Usados</span></article>
+        <article class="admin-kpi-card"><strong class="admin-kpi-value">{{ $resumen['bloqueados'] }}</strong><span class="admin-kpi-label">Bloqueados</span></article>
+        <article class="admin-kpi-card"><strong class="admin-kpi-value">{{ $resumen['deshabilitados'] }}</strong><span class="admin-kpi-label">Deshabilitados</span></article>
+    </section>
+
+    <section class="admin-card">
+        <div class="admin-card-header">
             <div>
-                <p class="panel-kicker">Administración del torneo</p>
-                <h1>Panel Admin - Códigos QR</h1>
-                <p>Genera, controla y revisa los accesos únicos del torneo.</p>
+                <h2>Generar nuevos accesos</h2>
+                <p>Cada QR generado sera unico y se podra usar una sola vez.</p>
             </div>
-            <div class="admin-header-badge" aria-hidden="true">
-                <span>QR</span>
-                <strong>{{ $codigos->count() }}</strong>
-                <small>códigos</small>
+        </div>
+        <form method="POST" action="{{ route('admin.codigos_qr.generar') }}" class="admin-form-inline">
+            @csrf
+            <div class="admin-field">
+                <label for="cantidad">Cantidad</label>
+                <input class="admin-input" id="cantidad" type="number" name="cantidad" min="1" max="100" required value="{{ old('cantidad', 1) }}">
+            </div>
+            <button class="admin-button admin-button-primary" type="submit">Generar QRs</button>
+        </form>
+    </section>
+
+    @if(session('codigos_generados'))
+        <section class="admin-card">
+            <div class="admin-card-header">
+                <div>
+                    <h2>QRs generados</h2>
+                    <p>Imagen real, URL de registro y descarga lista para impresion.</p>
+                </div>
+            </div>
+            <div class="qr-card-grid">
+                @foreach(session('codigos_generados') as $qr)
+                    <article class="qr-card">
+                        <span class="admin-page-kicker">Codigo</span>
+                        <strong>{{ $qr['codigo'] }}</strong>
+                        @if($qr['imagen_url'])
+                            <img class="qr-preview" src="{{ $qr['imagen_url'] }}" alt="QR {{ $qr['codigo'] }}">
+                        @endif
+                        <a class="qr-url" href="{{ $qr['url'] }}" target="_blank" rel="noopener">{{ $qr['url'] }}</a>
+                        <div class="admin-actions">
+                            <a class="admin-button admin-button-muted" href="{{ $qr['url'] }}" target="_blank" rel="noopener">Abrir URL</a>
+                            <a class="admin-button admin-button-primary" href="{{ route('admin.codigos_qr.descargar', $qr['id_qr']) }}">Descargar QR</a>
+                        </div>
+                    </article>
+                @endforeach
             </div>
         </section>
+    @endif
 
-        <section class="admin-card reveal">
-            <div class="admin-card-heading">
-                <div>
-                    <h2>Generar nuevos accesos</h2>
-                    <p>Crea lotes de QRs únicos para entregar con los llaveros personalizados.</p>
-                </div>
+    <section class="admin-card">
+        <div class="admin-card-header">
+            <div>
+                <h2>Listado general</h2>
+                <p>Historial completo de accesos y cambios de estado.</p>
             </div>
+        </div>
 
-            <form method="POST" action="{{ route('admin.codigos_qr.generar') }}" class="admin-generate-form">
-                @csrf
-
-                <div class="admin-field">
-                    <label for="cantidad">Cantidad de QRs</label>
-                    <input id="cantidad" type="number" name="cantidad" min="1" max="100" required placeholder="Ej. 10">
-                    @error('cantidad')
-                        <p class="admin-field-error">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <button class="btn btn-primary" type="submit">Generar QRs</button>
-            </form>
-        </section>
-
-        @if(session('codigos_generados'))
-            <section class="admin-card reveal">
-                <div class="admin-card-heading">
-                    <div>
-                        <h2>QRs generados</h2>
-                        <p>Comparte estas URLs con cuidado. Cada código solo puede registrarse una vez.</p>
-                    </div>
-                </div>
-
-                <div class="generated-qr-grid">
-                    @foreach(session('codigos_generados') as $qr)
-                        <article class="generated-qr-card">
-                            <span class="generated-label">Código</span>
-                            <strong>{{ $qr['codigo'] }}</strong>
-                            <a href="{{ $qr['url'] }}" target="_blank" rel="noopener">{{ $qr['url'] }}</a>
-                            <a class="btn btn-outline btn-full" href="{{ $qr['url'] }}" target="_blank" rel="noopener">Abrir URL</a>
-                        </article>
-                    @endforeach
-                </div>
-            </section>
-        @endif
-
-        <section class="admin-card reveal">
-            <div class="admin-card-heading">
-                <div>
-                    <h2>Listado de códigos</h2>
-                    <p>Estado de los accesos, usuario vinculado y fecha de uso.</p>
-                </div>
-            </div>
-
-            <div class="admin-table-wrap">
-                <table class="admin-table">
-                    <thead>
+        <div class="admin-table-wrapper">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Codigo</th>
+                        <th>QR miniatura</th>
+                        <th>Estado</th>
+                        <th>Usuario asociado</th>
+                        <th>Generado por</th>
+                        <th>Fecha generacion</th>
+                        <th>Fecha uso</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($codigos as $codigo)
                         <tr>
-                            <th>Código</th>
-                            <th>Estado</th>
-                            <th>Usuario asociado</th>
-                            <th>Fecha de uso</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($codigos as $codigo)
-                            @php
-                                $estado = strtolower($codigo->estado);
-                            @endphp
-                            <tr>
-                                <td>
-                                    <strong class="qr-code-text">{{ $codigo->codigo }}</strong>
-                                </td>
-                                <td>
-                                    <span class="status-badge status-{{ $estado }}">{{ $codigo->estado }}</span>
-                                </td>
-                                <td>
-                                    @if($codigo->usuario)
-                                        <span class="admin-user-name">{{ $codigo->usuario->nombre }} {{ $codigo->usuario->apellido_paterno }}</span>
-                                    @else
-                                        <span class="admin-muted">Sin usuario</span>
+                            <td><strong>{{ $codigo->codigo }}</strong></td>
+                            <td>
+                                @if($codigo->imagenUrl())
+                                    <img class="qr-miniature" src="{{ $codigo->imagenUrl() }}" alt="QR {{ $codigo->codigo }}">
+                                @else
+                                    <span class="admin-muted">Sin imagen</span>
+                                @endif
+                            </td>
+                            <td><span class="status-badge {{ $codigo->estado }}">{{ $codigo->estado }}</span></td>
+                            <td>{{ $codigo->usuario ? $codigo->usuario->nombre.' '.$codigo->usuario->apellido_paterno : 'Sin usuario' }}</td>
+                            <td>{{ $codigo->generadoPor?->nombre ?? 'No registrado' }}</td>
+                            <td>{{ $codigo->fecha_generacion?->format('d/m/Y H:i') ?? 'No registrada' }}</td>
+                            <td>{{ $codigo->fecha_uso?->format('d/m/Y H:i') ?? 'No usado' }}</td>
+                            <td>
+                                <div class="admin-actions">
+                                    <a class="admin-button admin-button-muted" href="{{ route('admin.codigos_qr.show', $codigo) }}">Ver QR</a>
+                                    @if($codigo->ruta_imagen_qr)
+                                        <a class="admin-button admin-button-primary" href="{{ route('admin.codigos_qr.descargar', $codigo) }}">Descargar</a>
                                     @endif
-                                </td>
-                                <td>{{ $codigo->fecha_uso?->format('d/m/Y H:i') ?? 'No usado' }}</td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="4" class="admin-empty">Todavía no hay códigos QR generados.</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-        </section>
-    </main>
+                                    @if($codigo->estado === 'disponible')
+                                        <form method="POST" action="{{ route('admin.codigos_qr.bloquear', $codigo) }}">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button class="admin-button admin-button-warning" type="submit">Bloquear</button>
+                                        </form>
+                                    @endif
+                                    @if($codigo->estado === 'bloqueado' && $codigo->id_usuario === null && $codigo->fecha_uso === null)
+                                        <form method="POST" action="{{ route('admin.codigos_qr.reactivar', $codigo) }}">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button class="admin-button admin-button-success" type="submit">Reactivar</button>
+                                        </form>
+                                    @endif
+                                    @if(in_array($codigo->estado, ['disponible', 'bloqueado'], true) && $codigo->id_usuario === null && $codigo->fecha_uso === null)
+                                        <form method="POST" action="{{ route('admin.codigos_qr.deshabilitar', $codigo) }}">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button class="admin-button admin-button-danger" type="submit">Deshabilitar</button>
+                                        </form>
+                                    @endif
+                                    @if($codigo->estado === 'deshabilitado' && $codigo->id_usuario === null && $codigo->fecha_uso === null)
+                                        <form method="POST" action="{{ route('admin.codigos_qr.restaurar', $codigo) }}">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button class="admin-button admin-button-success" type="submit">Restaurar</button>
+                                        </form>
+                                    @endif
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="8" class="admin-empty-state">Todavia no hay codigos QR generados.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
 
-    <script src="{{ asset('js/landing.js') }}"></script>
-</body>
-</html>
+        <div class="admin-pagination">{{ $codigos->links() }}</div>
+    </section>
+@endsection

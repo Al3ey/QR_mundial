@@ -69,7 +69,11 @@ class LoginController extends Controller
     private function redirectByRole(User $user)
     {
         if ($user->rol === 'admin') {
-            return redirect()->route('admin.codigos_qr.index');
+            return redirect()->route('admin.dashboard');
+        }
+
+        if (! $user->onboarding_completado) {
+            return redirect()->route('onboarding.show');
         }
 
         return redirect()->route('dashboard');

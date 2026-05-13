@@ -14,12 +14,17 @@ class CodigoQr extends Model
     protected $fillable = [
         'codigo',
         'token_hash',
+        'token_encriptado',
         'estado',
         'id_usuario',
+        'ruta_imagen_qr',
+        'generado_por',
+        'fecha_generacion',
         'fecha_uso',
     ];
 
     protected $casts = [
+        'fecha_generacion' => 'datetime',
         'fecha_uso' => 'datetime',
     ];
 
@@ -28,8 +33,18 @@ class CodigoQr extends Model
         return $this->belongsTo(User::class, 'id_usuario', 'id');
     }
 
+    public function generadoPor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'generado_por', 'id');
+    }
+
     public function estaDisponible(): bool
     {
         return $this->estado === 'disponible' && $this->id_usuario === null;
+    }
+
+    public function imagenUrl(): ?string
+    {
+        return $this->ruta_imagen_qr ? asset('storage/'.$this->ruta_imagen_qr) : null;
     }
 }

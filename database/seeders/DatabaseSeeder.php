@@ -11,6 +11,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RolesUsuariosSeeder::class,
             UsuarioAdminSeeder::class,
+            EquiposMundial2026Seeder::class,
         ]);
     }
 }
