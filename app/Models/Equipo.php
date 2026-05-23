@@ -16,6 +16,9 @@ class Equipo extends Model
         'nombre',
         'codigo_fifa',
         'bandera',
+        'id_api_externo',
+        'logo',
+        'pais',
         'estado',
     ];
 
@@ -51,5 +54,10 @@ class Equipo extends Model
             'id_equipo',
             'id_liga'
         )->withTimestamps();
+    }
+
+    public static function findByApiId(int $apiId): ?self
+    {
+        return static::where('id_api_externo', $apiId)->first();
     }
 }

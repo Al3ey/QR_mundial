@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'apifootball' => [
+    'key' => env('APIFOOTBALL_KEY'),
+    'url' => env('APIFOOTBALL_BASE_URL', 'https://v3.football.api-sports.io'),
+    ],
 ];

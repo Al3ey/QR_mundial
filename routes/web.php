@@ -16,6 +16,7 @@ use App\Http\Controllers\Auth\RegistroQrController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Usuario\OnboardingController;
 use App\Http\Controllers\Usuario\PreferenciaController;
+use App\Http\Controllers\WorldCupController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -65,6 +66,17 @@ Route::middleware('auth')->group(function () {
 
     Route::delete('/usuario/seguir-liga/{liga}', [PreferenciaController::class, 'dejarLiga'])
         ->name('usuario.dejar_liga');
+
+    Route::prefix('mundial')->name('worldcup.')->group(function () {
+        Route::get('/',           [WorldCupController::class, 'index'])          ->name('index');
+        Route::get('/partidos',   [WorldCupController::class, 'fixtures'])       ->name('fixtures');
+        Route::get('/fecha',      [WorldCupController::class, 'fixturesByDate']) ->name('fixtures.date');
+        Route::get('/ayer',       [WorldCupController::class, 'yesterday'])      ->name('yesterday');
+        Route::get('/equipos',    [WorldCupController::class, 'teams'])          ->name('teams');
+
+        Route::post('/prediccion', [WorldCupController::class, 'storePrediction'])
+            ->name('prediction.store');
+    });
 });
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
